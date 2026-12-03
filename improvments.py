@@ -59,7 +59,12 @@ def calculate_confidence_interval(
     upper = difference + 1.96 * se
 
     return lower, upper
-  def aa_testing():
+
+
+# ---------------------------------------------------------------------------
+# A/A Testing
+# ---------------------------------------------------------------------------
+def aa_testing():
 
     st.header("A/A Testing Simulator")
 
@@ -155,7 +160,12 @@ def calculate_confidence_interval(
         st.write(
             "Expected false positive rate: approximately 5%"
         )
-      def srm_detection():
+
+
+# ---------------------------------------------------------------------------
+# Sample Ratio Mismatch
+# ---------------------------------------------------------------------------
+def srm_detection():
 
     st.header("Sample Ratio Mismatch Detector")
 
@@ -264,7 +274,12 @@ def calculate_confidence_interval(
             "A non-significant result does not prove "
             "that the assignment system is error-free."
         )
-      def calculate_power(p1, p2, sample_size, alpha=0.05):
+
+
+# ---------------------------------------------------------------------------
+# Power & MDE
+# ---------------------------------------------------------------------------
+def calculate_power(p1, p2, sample_size, alpha=0.05):
 
     p_bar = (p1 + p2) / 2
 
@@ -448,6 +463,11 @@ def power_mde_planner():
 
         except ValueError:
             st.error("Unable to calculate sample size.")
+
+
+# ---------------------------------------------------------------------------
+# Peeking
+# ---------------------------------------------------------------------------
 def peeking_simulator():
 
     st.header("Early Stopping / Peeking Simulator")
@@ -526,40 +546,26 @@ def peeking_simulator():
             # Repeatedly check cumulative results
             cumulative_a = 0
             cumulative_b = 0
+            cumulative_n = 0
             found_significance = False
 
             for fraction in incremental:
 
-                new_n = max(
-                    1,
-                    int(round(sample_size * fraction))
-                )
+                new_n = int(round(sample_size * fraction))
 
-                new_a = np.random.binomial(
-                    new_n, rate
-                )
+                if new_n <= 0:
+                    continue
 
-                new_b = np.random.binomial(
-                    new_n, rate
-                )
+                cumulative_n += new_n
 
-                cumulative_a += new_a
-                cumulative_b += new_b
+                cumulative_a += np.random.binomial(new_n, rate)
+                cumulative_b += np.random.binomial(new_n, rate)
 
-                cumulative_n = (
-                    cumulative_a + 0
-                )
-
-                cumulative_total = (
-                    int(round(sample_size * sum(incremental[:list(incremental).index(fraction)+1])))
-                )
-
-                # Use the accumulated visitor count
                 p_value, _ = calculate_z_test(
                     cumulative_a,
-                    cumulative_total,
+                    cumulative_n,
                     cumulative_b,
-                    cumulative_total
+                    cumulative_n
                 )
 
                 if p_value < 0.05:
@@ -613,33 +619,11 @@ def peeking_simulator():
             "rate. Use a pre-planned stopping rule or a "
             "sequential testing method."
         )
-                   cumulative_n = 0
 
-            for fraction in incremental:
 
-                new_n = int(round(sample_size * fraction))
-
-                if new_n <= 0:
-                    continue
-
-                cumulative_n += new_n
-
-                new_a = np.random.binomial(new_n, rate)
-                new_b = np.random.binomial(new_n, rate)
-
-                cumulative_a += new_a
-                cumulative_b += new_b
-
-                p_value, _ = calculate_z_test(
-                    cumulative_a,
-                    cumulative_n,
-                    cumulative_b,
-                    cumulative_n
-                )
-
-                if p_value < 0.05:
-                    found_significance = True
-                    break
+# ---------------------------------------------------------------------------
+# Recommendation engine
+# ---------------------------------------------------------------------------
 def recommendation_engine():
 
     st.header("Intelligent Experiment Recommendation")
@@ -887,6 +871,11 @@ def recommendation_engine():
             "not a machine-learning model. It assumes valid "
             "randomization and reliable experiment data."
         )
+
+
+# ---------------------------------------------------------------------------
+# Main layout
+# ---------------------------------------------------------------------------
 def render_improvements():
 
     st.title("Advanced Experiment Analysis")
@@ -918,3 +907,7 @@ def render_improvements():
 
     with tab5:
         recommendation_engine()
+
+
+if __name__ == "__main__":
+    render_improvements()
