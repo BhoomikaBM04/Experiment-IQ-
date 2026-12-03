@@ -356,7 +356,8 @@ with st.sidebar:
             "Create Experiment",
             "Experiment Analysis",
             "Sample Size Predictor",
-            "Experiment History"
+            "Experiment History",
+            "Advanced Analysis"
         ],
         label_visibility="visible"
     )
@@ -1181,7 +1182,8 @@ elif page == "Experiment History":
 
         st.plotly_chart(fig, use_container_width=True)
 
-
+elif page == "Advanced Analysis":
+        render_improvements()
 # ---------------- FOOTER ----------------
 
 st.markdown("""
